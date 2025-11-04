@@ -54,10 +54,16 @@ async function submit() {
 			error.value = issues[0].message;
 			return;
 		}
+		const wasReassign =
+			props.taskId && form.value.assigned_user_id !== props.initial?.assigned_user_id;
 		if (props.taskId) {
 			await axios.put(`/api/tasks/${props.taskId}`, form.value);
+			if (wasReassign) {
+				window.dispatchEvent(new CustomEvent('task:reassigned'));
+			}
 		} else {
 			await axios.post('/api/tasks', form.value);
+			window.dispatchEvent(new CustomEvent('task:created'));
 		}
 		emit('saved');
 		emit('update:modelValue', false);

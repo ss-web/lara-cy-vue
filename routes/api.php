@@ -2,9 +2,10 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\TaskController;
-use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\TaskStatusController;
+use App\Http\Controllers\Api\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,4 +46,9 @@ Route::middleware('auth:sanctum')->group(function () {
 	Route::put('/tasks/{id}', [TaskController::class, 'update']);
 	Route::patch('/tasks/{id}/reassign', [TaskController::class, 'reassign']);
 	Route::delete('/tasks/{id}', [TaskController::class, 'destroy']);
+
+	Route::get('/notifications', [NotificationController::class, 'index']);
+	Route::get('/notifications/unread', [NotificationController::class, 'unread']);
+	Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+	Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 });

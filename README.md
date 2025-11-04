@@ -176,6 +176,13 @@ Authorization: Bearer <token>
 - **PATCH** `/api/tasks/{id}/reassign` - Reassign task to another user
 - **DELETE** `/api/tasks/{id}` - Delete task
 
+#### Notifications
+
+- **GET** `/api/notifications` - List user notifications (paginated)
+- **GET** `/api/notifications/unread` - Get unread notifications count
+- **POST** `/api/notifications/{id}/read` - Mark notification as read
+- **POST** `/api/notifications/read-all` - Mark all notifications as read
+
 #### Task Creation/Update Payload
 
 ```json
@@ -194,6 +201,16 @@ Authorization: Bearer <token>
 - **No Overlap**: A user cannot be assigned overlapping tasks (even partially, including same-day start/end)
 - **Automatic Updates**: After task creation/update, a background job (`UpdateUserAvailability`) updates the `user_availability` table asynchronously
 - **Validation**: The API returns a `422` error with code `USER_NOT_AVAILABLE` if assignment violates the no-overlap rule
+
+## Notifications
+
+- **Asynchronous Notifications**: When a task is created or reassigned, the assigned user receives a notification automatically
+- **Notification Flow**:
+  1. Task creation/reassignment triggers an event (`TaskCreated` or `TaskReassigned`)
+  2. Event listener dispatches a background job (`SendTaskNotification`)
+  3. Job sends notification to user via Laravel Notifications
+  4. Notifications are stored in database (`notifications` table)
+- **Queue Configuration**: Set `QUEUE_CONNECTION=database` in `.env` and run `php artisan queue:work` for async processing (default: sync mode)
 
 ## Testing
 

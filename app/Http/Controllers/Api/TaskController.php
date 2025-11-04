@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Events\TaskCreated;
+use App\Events\TaskReassigned;
 use App\Http\Controllers\Controller;
 use App\Jobs\UpdateUserAvailability;
 use App\Models\Task;
@@ -81,6 +83,7 @@ class TaskController extends Controller
 		});
 
 		dispatch(new UpdateUserAvailability($task->id));
+		event(new TaskCreated($task));
 
 		return response()->json($task->load(['assignedUser', 'creator', 'status']), 201);
 	}
@@ -111,6 +114,7 @@ class TaskController extends Controller
 
 		// If date or assignee changed, verify no-overlap
 		$newAssigned = $validated['assigned_user_id'] ?? $task->assigned_user_id;
+		$oldAssigned = $task->assigned_user_id;
 		$newStart = $validated['start_date'] ?? $task->start_date;
 		$newEnd = $validated['end_date'] ?? $task->end_date;
 
@@ -134,6 +138,12 @@ class TaskController extends Controller
 
 		$task->fill($validated)->save();
 		dispatch(new UpdateUserAvailability($task->id));
+
+		// Fire reassigned event if assignee changed
+		if (isset($validated['assigned_user_id']) && $oldAssigned != $newAssigned) {
+			event(new TaskReassigned($task, $oldAssigned));
+		}
+
 		return $task->load(['assignedUser', 'creator', 'status']);
 	}
 
@@ -176,9 +186,11 @@ class TaskController extends Controller
 			);
 		}
 
+		$oldUserId = $task->assigned_user_id;
 		$task->assigned_user_id = $validated['assigned_user_id'];
 		$task->save();
 		dispatch(new UpdateUserAvailability($task->id));
+		event(new TaskReassigned($task, $oldUserId));
 		return $task->load(['assignedUser', 'creator', 'status']);
 	}
 }

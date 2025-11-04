@@ -90,6 +90,8 @@ function openEdit(t: Task) {
 async function removeTask(id: number) {
 	await axios.delete(`/api/tasks/${id}`);
 	await fetchTasks();
+	// Refresh notifications after task deletion
+	window.dispatchEvent(new CustomEvent('task:deleted'));
 }
 </script>
 
@@ -137,7 +139,11 @@ async function removeTask(id: number) {
 			:statuses="statuses"
 			:task-id="editTaskId"
 			:initial="editInitial"
-			@saved="fetchTasks"
+			@saved="
+				() => {
+					fetchTasks();
+				}
+			"
 		/>
 	</div>
 </template>

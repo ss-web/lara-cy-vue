@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import axios from 'axios';
 import LoginForm from './modules/LoginForm.vue';
+import NotificationBell from './modules/NotificationBell.vue';
 
 const token = ref<string | null>(localStorage.getItem('token'));
 const isAuthed = computed(() => !!token.value);
@@ -44,6 +45,7 @@ if (typeof window !== 'undefined') {
 		<div class="app__header">
 			<h1 v-if="isAuthed" class="app__title app__header-title">Task Admin</h1>
 			<div class="app__header-actions">
+				<NotificationBell v-if="isAuthed" />
 				<button v-if="isAuthed" class="btn btn--ghost" @click="logout">Logout</button>
 			</div>
 		</div>
